@@ -1,0 +1,479 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>🚗💖 Janaelah's Car</title>
+  <style>
+    :root{
+      --pink-50:#fff1f7;
+      --pink-100:#ffe4ef;
+      --pink-200:#ffc9df;
+      --pink-300:#ff9ec4;
+      --pink-400:#ff73ad;
+      --pink-500:#ff4f9b;
+      --pink-600:#e33e86;
+      --pink-700:#bf2f6e;
+      --pink-800:#8f2454;
+      --pink-900:#611838;
+      --ink:#1f1020;
+      --card:#ffffff;
+      --muted:#7a5064;
+      --ring:#ffd9ec;
+    }
+    *{box-sizing:border-box}
+    html,body{height:100%}
+    body{
+      margin:0; font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial;
+      color:var(--ink); background:linear-gradient(160deg,var(--pink-50),var(--pink-100));
+    }
+    .wrap{max-width:1100px; margin:24px auto; padding:16px;}
+    header{display:flex; align-items:center; justify-content:space-between; gap:12px; flex-wrap:wrap}
+    h1{margin:0; font-size:clamp(1.4rem, 2.8vw, 2.2rem); letter-spacing:.3px}
+    .badge{background:var(--pink-200); color:var(--pink-900); padding:6px 10px; border-radius:999px; font-weight:600; box-shadow:0 1px 0 rgba(0,0,0,.08) inset}
+
+    .grid{display:grid; grid-template-columns: 1.1fr .9fr; gap:18px; margin-top:16px}
+    @media (max-width:980px){.grid{grid-template-columns:1fr}}
+
+    .card{background:var(--card); border:1px solid var(--ring); border-radius:16px; padding:16px; box-shadow:0 10px 24px rgba(255,115,173,.15)}
+    .card h2{margin:.2rem 0 1rem; font-size:1.1rem}
+
+    .row{display:flex; gap:10px; align-items:center}
+    .row.wrap{flex-wrap:wrap}
+    .row.spread{justify-content:space-between}
+
+    .input, select{padding:12px 14px; border-radius:12px; border:1px solid var(--ring); background:white; outline:none; min-width:0}
+    .input:focus, select:focus{border-color:var(--pink-400); box-shadow:0 0 0 3px rgba(255,115,173,.25)}
+
+    .btn{appearance:none; border:0; padding:12px 16px; border-radius:12px; background:var(--pink-500); color:white; font-weight:700; cursor:pointer; transition:transform .05s ease, box-shadow .15s ease; box-shadow:0 6px 14px rgba(255,79,155,.25)}
+    .btn:active{transform:translateY(1px)}
+    .btn.secondary{background:var(--pink-200); color:var(--pink-900); font-weight:700}
+    .btn.ghost{background:transparent; color:var(--pink-700); border:1px dashed var(--pink-400)}
+    .btn.small{padding:8px 10px; font-size:.9rem}
+
+    .stat{display:grid; grid-template-columns:1fr 1fr 1fr; gap:12px}
+    .kpi{background:var(--pink-50); border:1px solid var(--ring); border-radius:14px; padding:14px}
+    .kpi .label{color:var(--muted); font-size:.9rem}
+    .kpi .val{font-size:1.3rem; font-weight:800}
+
+    .progress-shell{background:var(--pink-50); border:1px solid var(--ring); border-radius:14px; padding:14px}
+    .bar{height:18px; background:var(--pink-200); border-radius:999px; overflow:hidden}
+    .bar > .fill{height:100%; width:0%; background:linear-gradient(90deg,var(--pink-400),var(--pink-600)); border-radius:999px; transition:width .8s cubic-bezier(.22,1,.36,1)}
+    .pct{font-weight:800}
+
+    .vizTabs{display:flex; gap:8px; margin-top:12px}
+    .vizTabs .tab{flex:1; text-align:center; padding:10px; border-radius:10px; cursor:pointer; border:1px solid var(--ring); background:var(--pink-50); font-weight:700}
+    .vizTabs .tab.active{background:var(--pink-400); color:white; border-color:transparent}
+
+    canvas{width:100%; aspect-ratio:1/1; image-rendering:crisp-edges}
+
+    table{width:100%; border-collapse:separate; border-spacing:0}
+    th,td{padding:10px 12px; text-align:left}
+    thead th{position:sticky; top:0; background:var(--pink-100); z-index:1}
+    tbody tr{background:white}
+    tbody tr + tr td{border-top:1px solid var(--ring)}
+
+    .pill{padding:4px 8px; border-radius:999px; background:var(--pink-100); color:var(--pink-900); font-weight:700}
+    .danger{color:#7c1231}
+
+    .footer{opacity:.8; font-size:.9rem; margin-top:12px}
+
+    /* brand watermark */
+    .brand-watermark{position:fixed; inset:0; pointer-events:none; opacity:.06; display:grid; place-items:center; font-weight:900; font-size:min(14vw,160px); color:var(--pink-900); transform:rotate(-15deg); letter-spacing:.15em; text-transform:uppercase}
+
+    /* confetti */
+    .confetti{pointer-events:none; position:fixed; inset:0; overflow:hidden}
+    .confetti i{position:absolute; width:10px; height:16px; background:var(--pink-400); top:-10px; animation:fall 2.2s linear forwards; border-radius:2px}
+    .confetti i:nth-child(3n){background:var(--pink-500)}
+    .confetti i:nth-child(4n){background:var(--pink-300)}
+    .confetti i:nth-child(5n){background:var(--pink-600)}
+    @keyframes fall{to{transform:translateY(110vh) rotate(720deg)}}
+
+    /* modal */
+    .modal{position:fixed; inset:0; display:none; place-items:center; background:rgba(0,0,0,.25); z-index:50}
+    .modal.open{display:grid}
+    .sheet{width:min(680px,92vw); background:white; border-radius:18px; border:1px solid var(--ring); box-shadow:0 20px 60px rgba(0,0,0,.25)}
+    .sheet .hd{padding:14px 16px; border-bottom:1px solid var(--ring); display:flex; align-items:center; justify-content:space-between}
+    .sheet .bd{padding:16px; display:grid; gap:10px}
+    .sheet label{display:grid; gap:6px; font-size:.95rem}
+    .sheet input[type=text]{padding:10px 12px; border:1px solid var(--ring); border-radius:12px}
+  </style>
+  <!-- Firebase (optional sync) -->
+  <script defer src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+  <script defer src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
+</head>
+<body>
+  <div class="brand-watermark">JANAELAH ✦ J A N A E</div>
+
+  <div class="wrap">
+    <header>
+      <div class="row wrap">
+        <h1>🚗💖 <span style="white-space:nowrap">Janaelah's Car</span> · <span class="pill" title="Go you!">Go, Janae!</span></h1>
+        <span class="badge">Goal: $<span id="goalBadge">5,000</span> • Built for <strong>Janaelah</strong></span>
+      </div>
+      <div class="row wrap">
+        <label class="switch" title="Toggle click sounds">
+          <input id="soundToggle" type="checkbox" checked>
+          <span>Sound</span>
+        </label>
+        <label class="switch" title="Voice cheers on milestones">
+          <input id="voiceToggle" type="checkbox" checked>
+          <span>Voice Cheer</span>
+        </label>
+        <button class="btn secondary small" id="exportBtn" title="Download your data as JSON">Export</button>
+        <button class="btn small" id="syncBtn" title="Set up cloud sync">Sync Settings</button>
+        <button class="btn ghost small danger" id="resetBtn" title="Reset everything">Reset</button>
+      </div>
+    </header>
+
+    <section class="grid">
+      <!-- Left: controls + visualization -->
+      <div class="card">
+        <h2>Add to Savings</h2>
+        <div class="row wrap" style="gap:12px; margin-bottom:10px">
+          <input id="amountInput" class="input" type="number" min="0" step="0.01" placeholder="Amount (e.g. 50)" />
+          <input id="noteInput" class="input" type="text" placeholder="Note (optional)"/>
+          <button id="addBtn" class="btn">Add</button>
+        </div>
+
+        <div class="stat">
+          <div class="kpi">
+            <div class="label">Saved</div>
+            <div class="val" id="savedVal">$0.00</div>
+          </div>
+          <div class="kpi">
+            <div class="label">Remaining</div>
+            <div class="val" id="remainVal">$5,000.00</div>
+          </div>
+          <div class="kpi">
+            <div class="label">Progress</div>
+            <div class="val"><span class="pct" id="pctVal">0%</span></div>
+          </div>
+        </div>
+
+        <div class="progress-shell" style="margin-top:14px">
+          <div class="row spread">
+            <div><strong>Visualizer</strong></div>
+            <div class="vizTabs">
+              <div class="tab active" data-viz="bar">Progress Bar</div>
+              <div class="tab" data-viz="pie">Pie Chart</div>
+            </div>
+          </div>
+          <div id="vizBar" style="margin-top:12px">
+            <div class="bar"><div class="fill" id="barFill"></div></div>
+          </div>
+          <div id="vizPie" style="display:none; margin-top:12px">
+            <canvas id="pie" width="560" height="560"></canvas>
+          </div>
+        </div>
+
+        <div class="footer">Tip: Press <strong>Enter</strong> to add. Your progress auto‑saves to this browser. Enable <strong>Sync</strong> to share across your phone + laptop.</div>
+      </div>
+
+      <!-- Right: settings + log -->
+      <div class="card">
+        <h2>Settings</h2>
+        <div class="row wrap" style="gap:10px; margin-bottom:12px">
+          <label>Goal $<input id="goalInput" class="input" type="number" min="1" step="1" value="5000" style="width:120px"></label>
+          <select id="vizSelect">
+            <option value="bar">Progress Bar</option>
+            <option value="pie">Pie Chart</option>
+          </select>
+        </div>
+
+        <h2 style="margin-top:6px">Activity</h2>
+        <div style="max-height:360px; overflow:auto; border:1px solid var(--ring); border-radius:12px">
+          <table>
+            <thead>
+              <tr>
+                <th>Date</th>
+                <th>Amount</th>
+                <th>Note</th>
+                <th></th>
+              </tr>
+            </thead>
+            <tbody id="logBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <div class="confetti" id="confetti"></div>
+
+  <!-- Sync Modal -->
+  <div class="modal" id="syncModal" aria-hidden="true">
+    <div class="sheet">
+      <div class="hd"><strong>Cloud Sync (Optional)</strong><button class="btn small secondary" id="closeSync">Close</button></div>
+      <div class="bd">
+        <p>To sync across devices, plug in your <strong>Firebase</strong> web config (from your Firebase Console) and choose a private <strong>Sync Key</strong> (like your email or a random word). Your data will save to Firebase Realtime Database at that key.</p>
+        <div class="row wrap">
+          <label style="flex:1">
+            API Key
+            <input type="text" id="fb_apiKey" placeholder="AIza..."/>
+          </label>
+          <label style="flex:1">
+            Auth Domain
+            <input type="text" id="fb_authDomain" placeholder="your-app.firebaseapp.com"/>
+          </label>
+        </div>
+        <div class="row wrap">
+          <label style="flex:1">
+            Database URL
+            <input type="text" id="fb_databaseURL" placeholder="https://your-app-default-rtdb.firebaseio.com"/>
+          </label>
+          <label style="flex:1">
+            Project ID
+            <input type="text" id="fb_projectId" placeholder="your-app"/>
+          </label>
+        </div>
+        <label>
+          Sync Key (any string, avoid spaces). Use the <strong>same</strong> key on all devices.
+          <input type="text" id="sync_key" placeholder="janae-car-goal"/>
+        </label>
+        <div class="row wrap">
+          <button class="btn" id="saveSync">Save & Connect</button>
+          <button class="btn ghost" id="disconnectSync">Disconnect</button>
+        </div>
+        <small class="muted">Your Firebase config + key are stored locally in your browser and used only from your device to talk to your Firebase project.</small>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // --- Helpers ---
+    const $ = sel => document.querySelector(sel);
+    const $$ = sel => Array.from(document.querySelectorAll(sel));
+    const fmt = n => (n||0).toLocaleString(undefined,{style:'currency',currency:'USD'});
+    const clamp = (v,min,max)=>Math.max(min,Math.min(max,v));
+
+    // --- Audio (WebAudio, no files) ---
+    let audioCtx; let audioUnlocked=false; 
+    function ensureAudio(){ if(!audioCtx) audioCtx = new (window.AudioContext||window.webkitAudioContext)(); if(audioCtx.state==='suspended') audioCtx.resume(); }
+    function unlockAudio(){ if(audioUnlocked) return; ensureAudio(); audioUnlocked=true; }
+    window.addEventListener('pointerdown', unlockAudio, {once:true});
+
+    function tone(freq=440, dur=0.08, type='sine', vol=0.2){
+      if(!soundOn) return; ensureAudio();
+      const t0 = audioCtx.currentTime;
+      const o = audioCtx.createOscillator(); o.type=type; o.frequency.value=freq;
+      const g = audioCtx.createGain(); g.gain.value=0.0001; g.gain.exponentialRampToValueAtTime(vol, t0+0.01); g.gain.exponentialRampToValueAtTime(0.0001, t0+dur);
+      o.connect(g).connect(audioCtx.destination); o.start(t0); o.stop(t0+dur);
+    }
+    function sweep(f1=300,f2=700,dur=0.09){
+      if(!soundOn) return; ensureAudio();
+      const t0 = audioCtx.currentTime;
+      const o = audioCtx.createOscillator(); o.type='square'; o.frequency.setValueAtTime(f1,t0); o.frequency.linearRampToValueAtTime(f2,t0+dur);
+      const g = audioCtx.createGain(); g.gain.setValueAtTime(0.0001,t0); g.gain.exponentialRampToValueAtTime(0.18,t0+0.02); g.gain.exponentialRampToValueAtTime(0.0001,t0+dur);
+      o.connect(g).connect(audioCtx.destination); o.start(t0); o.stop(t0+dur);
+    }
+    function playClick(){ sweep(250,900,0.08); }
+    function playBling(){ tone(880,0.12,'triangle',0.22); setTimeout(()=>tone(1320,0.14,'triangle',0.18),90); }
+    function speak(txt){ if(!voiceOn) return; const u = new SpeechSynthesisUtterance(txt); u.rate=1.05; u.pitch=1.05; u.lang='en-US'; try{ speechSynthesis.cancel(); speechSynthesis.speak(u);}catch{} }
+
+    // Confetti — denser & longer
+    function confettiBurst(total=360, waves=4, spread=110){
+      const wrap = $('#confetti');
+      for(let w=0; w<waves; w++){
+        setTimeout(()=>{
+          for(let i=0;i<Math.floor(total/waves);i++){
+            const p=document.createElement('i');
+            p.style.left=(Math.random()*100)+'%';
+            p.style.width = (8+Math.random()*6)+'px';
+            p.style.height= (12+Math.random()*10)+'px';
+            p.style.opacity = (0.7+Math.random()*0.3);
+            p.style.animationDuration = (1.6+Math.random()*0.9)+'s';
+            p.style.animationTimingFunction = 'cubic-bezier(.22,1,.36,1)';
+            p.style.transform = `translateY(-10px) rotate(${(Math.random()*spread)-(spread/2)}deg)`;
+            wrap.appendChild(p);
+            setTimeout(()=>p.remove(),2600);
+          }
+        }, w*180);
+      }
+    }
+
+    // --- State ---
+    const KEY = 'carSavingsData_v1';
+    let state = { goal: 5000, saved: 0, log: [], viz:'bar', sound:true, voice:true };
+    try{ const s = JSON.parse(localStorage.getItem(KEY)); if(s) state = Object.assign(state,s); }catch{}
+
+    // Elements
+    const amountInput = $('#amountInput');
+    const noteInput = $('#noteInput');
+    const addBtn = $('#addBtn');
+    const savedVal = $('#savedVal');
+    const remainVal = $('#remainVal');
+    const pctVal = $('#pctVal');
+    const barFill = $('#barFill');
+    const pie = $('#pie');
+    const logBody = $('#logBody');
+    const goalInput = $('#goalInput');
+    const goalBadge = $('#goalBadge');
+    const vizTabs = $$('.vizTabs .tab');
+    const vizSelect = $('#vizSelect');
+    const vizBar = $('#vizBar');
+    const vizPie = $('#vizPie');
+    const resetBtn = $('#resetBtn');
+    const exportBtn = $('#exportBtn');
+    const soundToggle = $('#soundToggle');
+    const voiceToggle = $('#voiceToggle');
+
+    let soundOn = !!state.sound; soundToggle.checked = soundOn;
+    let voiceOn = state.voice ?? true; voiceToggle.checked = voiceOn;
+
+    // --- Firebase Sync ---
+    const SYNC_CFG_KEY = 'carSavingsSyncCfg_v1';
+    const syncBtn = $('#syncBtn');
+    const syncModal = $('#syncModal');
+    const closeSync = $('#closeSync');
+    const saveSync = $('#saveSync');
+    const disconnectSync = $('#disconnectSync');
+    const fb_apiKey = $('#fb_apiKey');
+    const fb_authDomain = $('#fb_authDomain');
+    const fb_databaseURL = $('#fb_databaseURL');
+    const fb_projectId = $('#fb_projectId');
+    const sync_key = $('#sync_key');
+
+    let fb=null, db=null, syncRef=null, syncing=false, ignoreRemote=false;
+    function loadSyncCfg(){ try{ return JSON.parse(localStorage.getItem(SYNC_CFG_KEY))||null; }catch{return null} }
+    function saveSyncCfg(cfg){ localStorage.setItem(SYNC_CFG_KEY, JSON.stringify(cfg)); }
+    function hasSync(){ const c=loadSyncCfg(); return c && c.apiKey && c.databaseURL && c.syncKey; }
+
+    function connectSync(){
+      const cfg = loadSyncCfg(); if(!cfg) return;
+      if(!window.firebase || !firebase.initializeApp) return;
+      try{
+        if(!fb){ fb = firebase.initializeApp({
+          apiKey: cfg.apiKey,
+          authDomain: cfg.authDomain||undefined,
+          databaseURL: cfg.databaseURL,
+          projectId: cfg.projectId||undefined,
+        }, 'car-sync-app'); }
+        db = firebase.database(fb);
+        syncRef = db.ref('car_savings/'+ encodeURIComponent(cfg.syncKey));
+        syncing = true;
+        syncRef.on('value', snap=>{
+          const data = snap.val();
+          if(!data) return;
+          if(ignoreRemote) return;
+          state = Object.assign(state, data);
+          render(true);
+        });
+        pushState();
+      }catch(e){ console.warn('sync error', e); }
+    }
+    function pushState(){ if(!syncRef||!syncing) return; ignoreRemote=true; syncRef.set(state).then(()=>{ setTimeout(()=>ignoreRemote=false,120); }).catch(()=>{ ignoreRemote=false; }); }
+
+    // --- Render ---
+    function drawPie(){
+      const ctx = pie.getContext('2d');
+      const w = pie.width, h = pie.height; const r = Math.min(w,h)/2 - 12; const cx=w/2, cy=h/2;
+      ctx.clearRect(0,0,w,h);
+      ctx.beginPath(); ctx.arc(cx,cy,r,0,Math.PI*2); ctx.fillStyle = '#ffe4ef'; ctx.fill();
+      const pct = clamp(state.saved/state.goal,0,1);
+      ctx.beginPath(); ctx.moveTo(cx,cy); ctx.arc(cx,cy,r,-Math.PI/2,-Math.PI/2 + Math.PI*2*pct); ctx.closePath();
+      const grad = ctx.createLinearGradient(cx-r,cy,cx+r,cy);
+      grad.addColorStop(0,'#ff73ad'); grad.addColorStop(1,'#e33e86');
+      ctx.fillStyle = grad; ctx.fill();
+      ctx.globalCompositeOperation = 'destination-out';
+      ctx.beginPath(); ctx.arc(cx,cy,r*0.58,0,Math.PI*2); ctx.fill();
+      ctx.globalCompositeOperation = 'source-over';
+      ctx.fillStyle = '#8f2454';
+      ctx.font = '700 28px system-ui, -apple-system, Segoe UI, Roboto';
+      const pctTxt = Math.floor(pct*100)+'%';
+      ctx.textAlign='center'; ctx.textBaseline='middle';
+      ctx.fillText(pctTxt, cx, cy-6);
+      ctx.font = '600 16px system-ui, -apple-system, Segoe UI, Roboto';
+      ctx.fillText(`${fmt(state.saved)} / ${fmt(state.goal)}`, cx, cy+18);
+    }
+
+    function render(skipCloud){
+      const pct = clamp((state.saved/state.goal)*100,0,100);
+      savedVal.textContent = fmt(state.saved);
+      remainVal.textContent = fmt(Math.max(state.goal - state.saved, 0));
+      pctVal.textContent = Math.floor(pct) + '%';
+      barFill.style.width = pct + '%';
+      goalBadge.textContent = state.goal.toLocaleString();
+      goalInput.value = state.goal;
+      vizTabs.forEach(t=>t.classList.toggle('active', t.dataset.viz===state.viz));
+      vizSelect.value = state.viz;
+      vizBar.style.display = state.viz==='bar' ? 'block' : 'none';
+      vizPie.style.display = state.viz==='pie' ? 'block' : 'none';
+      if(state.viz==='pie') drawPie();
+
+      logBody.innerHTML = '';
+      state.log.slice().sort((a,b)=>b.ts-a.ts).forEach(item=>{
+        const tr = document.createElement('tr');
+        const dt = new Date(item.ts);
+        tr.innerHTML = `
+          <td>${dt.toLocaleDateString()} ${dt.toLocaleTimeString([], {hour:'2-digit', minute:'2-digit'})}</td>
+          <td><span class="pill">${fmt(item.amount)}</span></td>
+          <td>${item.note ? item.note.replace(/</g,'&lt;') : ''}</td>
+          <td><button class="btn small secondary" data-del="${item.id}">Delete</button></td>
+        `;
+        logBody.appendChild(tr);
+      });
+
+      localStorage.setItem(KEY, JSON.stringify(state));
+      if(!skipCloud && hasSync()) pushState();
+    }
+
+    // --- Actions ---
+    function add(amount, note){
+      const a = Number(amount);
+      if(!a || a<=0) return;
+      state.saved = +(state.saved + a).toFixed(2);
+      state.log.push({id:crypto.randomUUID(), ts:Date.now(), amount:+a.toFixed(2), note: (note||'').slice(0,140)});
+      playClick();
+      render();
+      const pct = (state.saved/state.goal)*100;
+      if([25,50,75,100].some(m=>Math.abs(pct-m)<0.5)) {
+        confettiBurst(420, 4);
+        playBling();
+        if(Math.abs(pct-100)<0.5){ speak("You did it, bestie!"); }
+        else { speak("Go bestie, you're doing it!"); }
+      }
+    }
+
+    function removeEntry(id){
+      const i = state.log.findIndex(x=>x.id===id);
+      if(i>-1){
+        const amt = state.log[i].amount;
+        state.log.splice(i,1);
+        state.saved = Math.max(0, +(state.saved - amt).toFixed(2));
+        playClick();
+        render();
+      }
+    }
+
+    // Wire up
+    addBtn.addEventListener('click',()=>{ add(amountInput.value, noteInput.value); amountInput.value=''; noteInput.value=''; amountInput.focus(); });
+    amountInput.addEventListener('keydown',e=>{ if(e.key==='Enter'){ add(amountInput.value, noteInput.value); amountInput.value=''; noteInput.value=''; }});
+    noteInput.addEventListener('keydown',e=>{ if(e.key==='Enter'){ add(amountInput.value, noteInput.value); amountInput.value=''; noteInput.value=''; }});
+
+    goalInput.addEventListener('change',()=>{ const g = Math.max(1, Math.round(Number(goalInput.value)||5000)); state.goal = g; playClick(); render(); });
+    vizTabs.forEach(t=> t.addEventListener('click',()=>{ state.viz = t.dataset.viz; playClick(); render(); }));
+    vizSelect.addEventListener('change',()=>{ state.viz = vizSelect.value; playClick(); render(); });
+
+    logBody.addEventListener('click',e=>{ const btn = e.target.closest('button[data-del]'); if(btn){ removeEntry(btn.getAttribute('data-del')); }});
+
+    resetBtn.addEventListener('click',()=>{ playClick(); const sure = confirm('Reset all savings and history? This cannot be undone.'); if(!sure) return; state.saved=0; state.log=[]; localStorage.removeItem(KEY); render(); });
+    exportBtn.addEventListener('click',()=>{ playClick(); const blob = new Blob([JSON.stringify(state,null,2)], {type:'application/json'}); const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'janaelah-car-savings.json'; document.body.appendChild(a); a.click(); a.remove(); });
+
+    soundToggle.addEventListener('change',()=>{ soundOn = soundToggle.checked; state.sound = soundOn; localStorage.setItem(KEY, JSON.stringify(state)); });
+    voiceToggle.addEventListener('change',()=>{ voiceOn = voiceToggle.checked; state.voice = voiceOn; localStorage.setItem(KEY, JSON.stringify(state)); });
+
+    // Sync modal handlers
+    $('#syncBtn').addEventListener('click',()=>{ syncModal.classList.add('open'); playClick(); const cfg=loadSyncCfg()||{}; fb_apiKey.value=cfg.apiKey||''; fb_authDomain.value=cfg.authDomain||''; fb_databaseURL.value=cfg.databaseURL||''; fb_projectId.value=cfg.projectId||''; sync_key.value=cfg.syncKey||''; });
+    closeSync.addEventListener('click',()=>{ syncModal.classList.remove('open'); playClick(); });
+    saveSync.addEventListener('click',()=>{ playClick(); const cfg={ apiKey:fb_apiKey.value.trim(), authDomain:fb_authDomain.value.trim(), databaseURL:fb_databaseURL.value.trim(), projectId:fb_projectId.value.trim(), syncKey:sync_key.value.trim() };
+      if(!cfg.apiKey||!cfg.databaseURL||!cfg.syncKey){ alert('Please fill API Key, Database URL, and Sync Key.'); return; }
+      saveSyncCfg(cfg); connectSync(); alert('Sync connected on this device. Use the same config + Sync Key on your phone.'); syncModal.classList.remove('open'); });
+    disconnectSync.addEventListener('click',()=>{ playClick(); localStorage.removeItem(SYNC_CFG_KEY); alert('Sync disconnected on this device. Local autosave still works.'); syncModal.classList.remove('open'); });
+
+    // Kickoff
+    render();
+    if(hasSync()) connectSync();
+  </script>
+</body>
+</html>
